@@ -1,0 +1,3 @@
+# The web app (webapp/serve.py). The library itself needs only pandas.
+pandas>=1.5
+yfinance>=0.2.54

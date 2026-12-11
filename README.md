@@ -1,5 +1,9 @@
 # 📈 ohlcpattern
 
+> **This fork adds a web app** (`webapp/`): search a ticker on Yahoo Finance, download its historical prices,
+> see the candlestick patterns ohlcpattern finds on a chart, and keep watchlists in folders (one per instrument type
+> or portfolio). See [Web app](#-web-app) below. The library itself is unchanged.
+
 **ohlcpattern** is a modern, high-performance Python library for detecting candlestick patterns in financial data. Built with `pandas` and designed for speed and ease of use, it helps traders and quantitative analysts model and identify over 40+ different market signals.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -145,3 +149,28 @@ uv run ruff format src
 This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for more details.
 
 ---
+
+---
+
+## 🌐 Web app
+
+`webapp/` is a small web app on top of the library (Python standard library server + pandas + yfinance):
+
+- **Analyze**: search a ticker on Yahoo Finance (stocks, ETFs, indices, crypto, forex, futures), choose the period and
+  the interval (1 day to 5 minutes), and get a candlestick chart with the patterns found (▲ bullish, ▼ bearish), the
+  list of candles with a pattern, and CSV downloads of the price series and of the patterns. The bundled sample and
+  your own CSV files work too.
+- **Watchlists**: folders of tickers, one per instrument type (📈 stocks, 🧺 ETFs, 🪙 crypto, 💱 forex…) or per
+  portfolio, with the last close and the day's change. Add, move and remove tickers, rename and delete folders.
+- **Guide**: the pattern cheat sheets of the library.
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r webapp/requirements.txt
+.venv/bin/python webapp/serve.py            # http://127.0.0.1:8006
+```
+
+Watchlists are kept in `data/webapp.db` (SQLite). The app listens on 127.0.0.1 only. It was written to run behind
+Pineapple Hub on a Raspberry Pi: with `HUB_SECRET` in `.env`, it answers only requests carrying it in `X-Hub-Secret`
+and keeps one set of watchlists per person (`X-Hub-User`). Prices come from Yahoo Finance through
+[yfinance](https://github.com/ranaroussi/yfinance), for personal use, subject to Yahoo's terms.
+

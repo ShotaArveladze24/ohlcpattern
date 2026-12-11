@@ -1,0 +1,70 @@
+<h1>🕯 Candlestick patterns</h1>
+<p class="lead">Search a ticker on Yahoo Finance (or load the sample, or your own CSV) and see which candlestick
+patterns the ohlcpattern library finds: reversals like engulfing or morning star, continuations like gaps, necks
+or three methods. Download the price series, and keep the tickers you follow in your ⭐ Watchlists.</p>
+<div class="card">
+  <div class="seg" id="src">
+    <button type="button" data-s="yahoo" class="on">Yahoo Finance</button>
+    <button type="button" data-s="sample">Sample</button>
+    <button type="button" data-s="upload">CSV file</button>
+  </div>
+  <form id="f" style="margin-top:10px">
+    <div class="row" id="yahoo">
+      <label class="f search">Ticker<input type="search" id="q" placeholder="Search: Apple, ENI.MI, BTC-USD, ^GSPC…"
+        autocomplete="off" spellcheck="false"><div class="results" id="qr"></div></label>
+      <label class="f">Period<select id="period">
+        <option value="5d">5 days</option><option value="1mo">1 month</option><option value="3mo">3 months</option>
+        <option value="6mo">6 months</option><option value="ytd">Year to date</option><option value="1y" selected>1 year</option>
+        <option value="2y">2 years</option><option value="5y">5 years</option><option value="10y">10 years</option>
+        <option value="max">All</option></select></label>
+      <label class="f">Interval<select id="interval">
+        <option value="1d" selected>1 day</option><option value="1wk">1 week</option><option value="1mo">1 month</option>
+        <option value="1h">1 hour (≤ 2 years)</option><option value="30m">30 min (≤ 60 days)</option>
+        <option value="15m">15 min (≤ 60 days)</option><option value="5m">5 min (≤ 60 days)</option></select></label>
+    </div>
+    <div id="picked" class="hint" style="margin-top:6px"></div>
+    <div class="row" id="upload" style="display:none">
+      <label class="f">CSV file<input type="file" id="file" accept=".csv,text/csv,text/plain"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="f">Patterns<select id="kind"><option value="full">All patterns</option><option value="reversal">Reversal</option>
+        <option value="continue">Continuation</option></select></label>
+      <label class="f">Analyse the last<select id="last"><option value="100">100 candles</option>
+        <option value="250" selected>250 candles</option><option value="500">500 candles</option>
+        <option value="1000">1000 candles</option><option value="2000">2000 candles</option>
+        <option value="3000">3000 candles</option></select></label>
+      <button class="go" id="go" type="submit">Find patterns</button>
+    </div>
+  </form>
+  <div class="hint" id="srchint">Prices from Yahoo Finance (delayed). Intraday candles: Yahoo keeps 5–30 minute candles for
+    60 days and hourly ones for 2 years.</div>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="out" style="display:none">
+  <div class="card">
+    <div class="head">
+      <div><span class="sym" id="hsym"></span> <span id="hname"></span><div class="meta" id="hmeta"></div></div>
+      <div class="actions">
+        <span id="wladd" style="display:none" class="actions">
+          <select id="wlfolder"></select><button type="button" id="wlbtn">⭐ Add to watchlist</button>
+        </span>
+        <a id="dlseries" style="display:none"><button type="button">⬇ Price series CSV</button></a>
+      </div>
+    </div>
+    <div class="ok" id="wlmsg"></div>
+    <div class="stats" id="stats"></div>
+    <div class="chips" id="chips"></div>
+    <div id="chartbox"><canvas id="chart"></canvas><div id="tip"></div>
+      <div class="zoom"><button type="button" data-z="1.4" title="Zoom in">+</button>
+      <button type="button" data-z="0.7" title="Zoom out">−</button>
+      <button type="button" data-z="0" title="Show everything">⤢</button></div></div>
+    <div class="hint">Drag to move, wheel or +/− to zoom. ▲ bullish, ▼ bearish, ● neutral. Tap a chip to hide a pattern,
+      a row below to jump to it.</div>
+  </div>
+  <div class="card">
+    <div class="head"><b>Patterns found (newest first)</b><button type="button" id="dlpat">⬇ Patterns CSV</button></div>
+    <div class="tablebox"><table><thead><tr><th>Date</th><th class="num">Open</th><th class="num">High</th>
+      <th class="num">Low</th><th class="num">Close</th><th>Patterns</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</div>

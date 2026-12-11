@@ -1,0 +1,23 @@
+<h1>⭐ Watchlists</h1>
+<p class="lead">Keep the tickers you follow in folders: one per instrument type (stocks, ETFs, crypto…) or per portfolio.
+Tap a ticker's 📈 to see its chart and candlestick patterns. Your watchlists are yours: other people of the hub have their own.</p>
+<div class="wl">
+  <div class="card">
+    <div class="head"><b>Folders</b><button type="button" class="small" id="newf">＋ New folder</button></div>
+    <div class="folders" id="folders"></div>
+  </div>
+  <div class="card" id="pane">
+    <div class="empty">Loading…</div>
+  </div>
+</div>
+<dialog id="dlg">
+  <form method="dialog" id="dlgf">
+    <h2 id="dlgt">New folder</h2>
+    <div class="row"><label class="f" style="flex:1">Name<input type="text" id="fname" maxlength="60" required></label></div>
+    <div class="row"><label class="f" style="flex:1">Type<select id="fkind"></select></label></div>
+    <div class="err" id="dlgerr"></div>
+    <div class="row" style="justify-content:flex-end">
+      <button type="button" id="dlgcancel">Cancel</button><button class="go" type="submit" id="dlgok">Save</button>
+    </div>
+  </form>
+</dialog>

@@ -32,3 +32,6 @@ htmlcov/
 
 # Data
 *.csv
+# Web app data (watchlists)
+data/
+!webapp/static/*.html
