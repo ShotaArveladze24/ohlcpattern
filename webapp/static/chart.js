@@ -15,11 +15,11 @@ const Results = (() => {
   }
   function refresh() {
     const n = D.candles.length;
-    $('#stats').innerHTML = `<span>Candles analysed: <b>${n}</b>${D.total > n ? ` (the last of ${D.total})` : ''}</span>
-      <span>With a pattern: <b>${D.found.length}</b></span><span>Pattern types: <b>${Object.keys(D.patterns).length}</b></span>`;
+    $('#stats').innerHTML = `<span>${t('Candles analysed')}: <b>${n}</b>${D.total > n ? ` (${t('the last of {n}', {n: D.total})})` : ''}</span>
+      <span>${t('With a pattern')}: <b>${D.found.length}</b></span><span>${t('Pattern types')}: <b>${Object.keys(D.patterns).length}</b></span>`;
     $('#chips').innerHTML = Object.entries(D.patterns).map(([k, p]) =>
-      `<span class="chip ${p.dir} ${off[k] ? 'off' : ''}" data-k="${esc(k)}" title="Show or hide">${p.dir === 'up' ? '▲' : p.dir === 'down' ? '▼' : '●'}
-       ${esc(p.label)}<b>${p.count}</b></span>`).join('') || '<span class="hint">No pattern found in this window.</span>';
+      `<span class="chip ${p.dir} ${off[k] ? 'off' : ''}" data-k="${esc(k)}" title="${t('Show or hide')}">${p.dir === 'up' ? '▲' : p.dir === 'down' ? '▼' : '●'}
+       ${esc(p.label)}<b>${p.count}</b></span>`).join('') || `<span class="hint">${t('No pattern found in this window.')}</span>`;
     document.querySelectorAll('#chips .chip').forEach(c => c.onclick = () => { off[c.dataset.k] = !off[c.dataset.k]; refresh(); });
     rows(); draw();
   }
@@ -30,7 +30,7 @@ const Results = (() => {
         <td class="num">${fmt(c[1])}</td><td class="num">${fmt(c[2])}</td><td class="num">${fmt(c[3])}</td>
         <td class="num">${fmt(c[4])}</td><td>${active(ns).map(k => `<span class="chip ${D.patterns[k].dir}"
         style="cursor:default">${esc(D.patterns[k].label)}</span>`).join(' ')}</td></tr>`;
-    }).join('') || '<tr><td colspan="6" class="hint">Nothing to show.</td></tr>';
+    }).join('') || `<tr><td colspan="6" class="hint">${t('Nothing to show.')}</td></tr>`;
     document.querySelectorAll('#rows tr.hit').forEach(r => r.onclick = () => focusOn(+r.dataset.i));
   }
   function focusOn(i) {
@@ -108,7 +108,7 @@ const Results = (() => {
       if (hover < 0 || drag) { tip.style.display = 'none'; return; }
       const k = D.candles[i], ps = (D.found.find(([j]) => j === i) || [0, []])[1].filter(p => !off[p]);
       tip.innerHTML = `<b>${esc(k[0])}</b><br>O ${fmt(k[1])} · H ${fmt(k[2])}<br>L ${fmt(k[3])} · C ${fmt(k[4])}` +
-        (k[5] ? `<br>Candle: ${esc(k[5].replace(/_/g, ' '))}` : '') +
+        (k[5] ? `<br>${t('Candle')}: ${esc(k[5].replace(/_/g, ' '))}` : '') +
         (ps.length ? '<br>' + ps.map(p => `<span style="color:${D.patterns[p].dir === 'up' ? '#7ee2a8' :
           D.patterns[p].dir === 'down' ? '#ff9b9b' : '#f6c344'}">${esc(D.patterns[p].label)}</span>`).join('<br>') : '');
       tip.style.display = 'block';

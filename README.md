@@ -169,7 +169,8 @@ python -m venv .venv && .venv/bin/pip install -r webapp/requirements.txt
 .venv/bin/python webapp/serve.py            # http://127.0.0.1:8006
 ```
 
-Watchlists are kept in `data/webapp.db` (SQLite). The app listens on 127.0.0.1 only. It was written to run behind
+Watchlists are kept in `data/webapp.db` (SQLite). The pages are in English, Italian or Spanish
+(`webapp/i18n.py`, `webapp/locales/`): the language chosen in the hub, else the browser's. The app listens on 127.0.0.1 only. It was written to run behind
 Pineapple Hub on a Raspberry Pi: with `HUB_SECRET` in `.env`, it answers only requests carrying it in `X-Hub-Secret`
 and keeps one set of watchlists per person (`X-Hub-User`). Prices come from Yahoo Finance through
 [yfinance](https://github.com/ranaroussi/yfinance), for personal use, subject to Yahoo's terms.

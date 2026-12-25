@@ -63,3 +63,40 @@ def test_watchlists(tmp_path):
     s.delete_folder("tg:1", a)
     assert [(f["name"], f["kind"]) for f in s.folders("tg:1")] == [("Crypto portfolio", "portfolio")]
     assert [f["name"] for f in s.folders("tg:2")] == ["Italian stocks"]
+
+
+def test_pages_in_italian_and_spanish(monkeypatch):
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    monkeypatch.setattr(sys, "argv", ["serve.py"])
+    import i18n
+    import serve
+
+    web = Path(serve.__file__).parent
+    code = [web / f for f in ("serve.py", "analysis.py", "market.py", "store.py")]
+    names = [v.split(" ", 1)[1] for v in store_mod.FOLDER_KINDS.values()] + ["Analyze", "Watchlists", "Guide", "Pattern guide"]
+    scripts = sorted((web / "static").glob("*.js"))
+    assert i18n.missing(sorted((web / "static").glob("*.html")), [web / "serve.py", *scripts], names) == []
+    assert i18n.unsaid(code, {"fail", "ValueError", "LookupError", "msg"}) == []
+    server = ThreadingHTTPServer(("127.0.0.1", 0), serve.Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def get(path, **headers):
+        req = urllib.request.Request(f"http://127.0.0.1:{server.server_port}{path}",
+                                     headers={k.replace("_", "-"): v for k, v in headers.items()})
+        try:
+            return urllib.request.urlopen(req).read().decode()
+        except urllib.error.HTTPError as e:
+            return e.read().decode()
+
+    if not serve.hub_secret():
+        assert "<h1>🕯 Candlestick patterns</h1>" in get("/")
+        es = get("/", X_Hub_Lang="es", Accept_Language="it")
+        assert "Patrones de velas japonesas" in es and '<html lang="es">' in es and "📈 Acciones" in es and "Analizando…" in es
+        assert "Torna alla pagina delle app" in get("/patterns", Accept_Language="it-IT")
+        assert "Il file" not in get("/watchlists", X_Hub_Lang="en")
+        assert "Periodo desconocido." in get("/api/series.csv?symbol=ENI.MI&period=9z", X_Hub_Lang="es")
+    server.shutdown()

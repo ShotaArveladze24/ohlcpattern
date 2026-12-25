@@ -1,4 +1,7 @@
 // Shared helpers: API calls, formatting, the ticker search box and the watchlist folders.
+// The page language: the server puts the texts in window.T (English text -> translation); English needs none.
+const t = (s, v) => ((window.T || {})[s] || s).replace(/\{(\w+)\}/g, (m, k) => v && k in v ? v[k] : m);
+const tn = (one, many, n) => t(n === 1 ? one : many, {n});
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmt = v => v == null || isNaN(v) ? '–' :
@@ -22,7 +25,7 @@ function tickerSearch(input, list, onPick) {
   const render = () => {
     list.innerHTML = items.map((q, i) => `<div data-i="${i}" class="${i === act ? 'act' : ''}"><b>${esc(q.symbol)}</b>
       <span>${esc(q.name)}</span><i>${esc(q.type)} · ${esc(q.exchange)}</i></div>`).join('') ||
-      (last ? '<div class="muted" style="cursor:default">No ticker found</div>' : '');
+      (last ? '<div class="muted" style="cursor:default">' + t('No ticker found') + '</div>' : '');
     list.style.display = list.innerHTML ? 'block' : 'none';
     list.querySelectorAll('[data-i]').forEach(d => d.onmousedown = e => { e.preventDefault(); pick(+d.dataset.i); });
   };
@@ -47,7 +50,7 @@ function tickerSearch(input, list, onPick) {
   input.addEventListener('focus', () => { if (items.length) render(); });
 }
 
-function kindLabel(k) { return (window.FOLDER_KINDS || {})[k] || '📁 Other'; }
+function kindLabel(k) { return (window.FOLDER_KINDS || {})[k] || '📁 ' + t('Other'); }
 function kindIcon(k) { return kindLabel(k).split(' ')[0]; }
 function kindOptions(sel) {
   return Object.entries(window.FOLDER_KINDS || {}).map(([k, v]) =>

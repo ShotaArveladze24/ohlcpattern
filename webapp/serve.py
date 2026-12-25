@@ -38,6 +38,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
 
 import analysis  # noqa: E402
+import i18n  # noqa: E402
 import market  # noqa: E402
 from store import FOLDER_KINDS, Store  # noqa: E402
 
@@ -79,20 +80,21 @@ def sample_bytes(rows: int | None = None) -> bytes:
 
 def bar(active: str) -> str:
     links = [("/", "📈 Analyze"), ("/watchlists", "⭐ Watchlists"), ("/patterns", "📚 Guide")]
-    tabs = "".join(f'<a href="{u}"{" class=on" if u == active else ""}>{t}</a>' for u, t in links)
-    return ('<nav class="bar"><a class="hub" href="/hub" target="_top" '
+    tabs = "".join(f'<a href="{u}"{" class=on" if u == active else ""}>{name}</a>' for u, name in links)
+    return i18n.html('<nav class="bar"><a class="hub" href="/hub" target="_top" '
             'title="Back to the apps page (Pineapple Hub)">🍍 Hub</a>'
             f'{tabs}<span class="t">🕯 OHLC Patterns</span></nav>')
 
 
 def page(title: str, active: str, body: str, scripts: tuple = ()) -> bytes:
-    js = "".join(f'<script src="/static/{s}?v=2"></script>' for s in scripts)
-    kinds = json.dumps(FOLDER_KINDS, ensure_ascii=False)
+    js = "".join(f'<script src="/static/{s}?v=3"></script>' for s in scripts)
+    kinds = json.dumps({k: v.split(" ")[0] + " " + i18n.t(v.split(" ", 1)[1]) for k, v in FOLDER_KINDS.items()}, ensure_ascii=False)
+    texts = json.dumps(i18n.CATALOG.get(i18n.lang(), {}), ensure_ascii=False).replace("<", "\\u003c")
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="{i18n.lang()}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{html.escape(title)} · OHLC Patterns</title><link rel="stylesheet" href="/static/style.css?v=2"></head>
-<body>{bar(active)}<main>{body}</main><script>window.FOLDER_KINDS = {kinds};</script>{js}</body></html>""".encode()
+<title>{html.escape(i18n.t(title))} · OHLC Patterns</title><link rel="stylesheet" href="/static/style.css?v=2"></head>
+<body>{bar(active)}<main>{i18n.html(body)}</main><script>window.T = {texts}; window.FOLDER_KINDS = {kinds};</script>{js}</body></html>""".encode()
 
 
 def gallery() -> bytes:
@@ -145,14 +147,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send(code, json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode(), "application/json")
 
     def fail(self, code: int, message: str):
-        self.send_json(code, {"error": message})
+        self.send_json(code, {"error": i18n.say(message)})
 
     # ---- who
     def allowed(self) -> bool:
+        i18n.use(i18n.choose(self.headers.get("X-Hub-Lang"), self.headers.get("Accept-Language")))
         secret = hub_secret()
         if not secret or hmac.compare_digest(self.headers.get("X-Hub-Secret", ""), secret):
             return True
-        self.send(403, b"Open this app from Pineapple Hub.", "text/plain; charset=utf-8", {"X-Hub-Required": "1"})
+        self.send(403, i18n.t("Open this app from Pineapple Hub.").encode(), "text/plain; charset=utf-8", {"X-Hub-Required": "1"})
         return False
 
     def owner(self) -> str:
